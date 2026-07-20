@@ -1,0 +1,105 @@
+services:
+  frontend:
+    build: 
+      context: ../frontend
+      args:
+        VITE_PROZZORO_API_URL: ${PROZZORO_API_URL}
+    ports:
+      - "${PROZZORO_FRONTEND_PORT}:80"
+  migrations:
+    build:
+      context: ../backend
+      dockerfile: ProzzoroDataMining.API/Dockerfile.migrations
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ConnectionStrings__DefaultConnection: ${PROZZORO_CONNECTION}
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: admin
+      RabbitMQ__Password: admin
+  api:
+    build:
+      context: ../backend
+      dockerfile: ProzzoroDataMining.API/Dockerfile
+    container_name: prozzoro-api
+    ports:
+      - "${PROZZORO_API_PORT}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+    environment:
+      ConnectionStrings__DefaultConnection: ${PROZZORO_CONNECTION}
+      FrontendUrl: ${PROZZORO_FRONTEND_URL}
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: admin
+      RabbitMQ__Password: admin
+  service-ingestion:
+    build:
+      context: ../backend
+      dockerfile: ProzzoroDataMining.Services.Ingestion/Dockerfile
+    container_name: prozzoro-service-ingestion
+    ports:
+      - "${PROZZORO_SERVICE_INGESTION_PORT}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+      migrations:
+        condition: service_completed_successfully
+    environment:
+      ConnectionStrings__DefaultConnection: ${PROZZORO_CONNECTION}
+      ConcurrencyLimiterData__StepCalibration: ${PROZZORO_CONCURRENCY_LIMITER_STEP_CALIBRATION}
+      ConcurrencyLimiterData__ThreadStepCouldown: ${PROZZORO_CONCURRENCY_LIMITER_STEP_COULDOWN}
+      TenderFilterData__Status: ${PROZZORO_TENDER_FILTER_STATUS}
+      TenderFilterData__YearCreated: ${PROZZORO_TENDER_FILTER_YEAR_CREATED}
+      TenderFilterData__MonthCreated: ${PROZZORO_TENDER_FILTER_MONTH_CREATED}
+      TenderFilterData__ProcurementId: ${PROZZORO_TENDER_FILTER_PROCUREMENTID}
+      TenderSourceData__URL: ${PROZZORO_TENDER_SOURCE_URL}
+      RabbitMQ__Host: rabbitmq
+      RabbitMQ__Username: admin
+      RabbitMQ__Password: admin
+  postgres:
+    image: postgres:16
+    container_name: prozzoro-postgres
+    restart: always
+
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_DB: prozorro
+      POSTGRES_PASSWORD: postgres
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+  rabbitmq:
+    image: rabbitmq:3.13-management
+    container_name: rabbitmq
+    environment:
+      RABBITMQ_DEFAULT_USER: admin
+      RABBITMQ_DEFAULT_PASS: admin
+    ports:
+      - "5672:5672"
+      - "15672:15672"
+    volumes:
+      - rabbitmq_data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+volumes:
+  postgres_data:
+  rabbitmq_data:

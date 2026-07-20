@@ -1,0 +1,21 @@
+.widget {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 24px;
+  border-radius: 12px;
+  background: #f5f5f5;
+  .header {
+    .label {
+      font-size: 14px;
+      color: #666;
+    }
+  }
+  .body {
+    .value {
+      font-size: 48px;
+      font-weight: 700;
+      color: #16a34a;
+    }
+  }
+}

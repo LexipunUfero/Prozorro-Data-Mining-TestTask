@@ -1,0 +1,12 @@
+FROM mcr.microsoft.com/dotnet/sdk:8.0
+WORKDIR /src
+COPY ["ProzzoroDataMining.API/ProzzoroDataMining.API.csproj", "ProzzoroDataMining.API/"]
+COPY ["ProzzoroDataMining.Data/ProzzoroDataMining.Data.csproj", "ProzzoroDataMining.Data/"]
+COPY ["ProzzoroDataMining.Domain/ProzzoroDataMining.Domain.csproj", "ProzzoroDataMining.Domain/"]
+RUN dotnet restore "ProzzoroDataMining.Domain/ProzzoroDataMining.Domain.csproj"
+RUN dotnet restore "ProzzoroDataMining.API/ProzzoroDataMining.API.csproj"
+COPY . .
+RUN dotnet tool install --global dotnet-ef
+ENV PATH="$PATH:/root/.dotnet/tools"
+WORKDIR /src/ProzzoroDataMining.Domain
+ENTRYPOINT ["dotnet", "ef", "database", "update", "--project", ".", "--startup-project", "../ProzzoroDataMining.API"]
