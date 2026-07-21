@@ -54,9 +54,11 @@ public class DataIngestionService : IDataIngestionService
 
         TenderPreviewWrapperDTO tenders = null;
         var tasks = new List<Task>();
-        var taskImportDate = importHistoryRepository.AddImport(DateTime.UtcNow);
+        var startImportTime = DateTime.UtcNow;
+        logger.LogInformation("Importing data started at {Time}", startImportTime);
+        var taskImportDate = importHistoryRepository.AddImport(startImportTime);
         var isDraft = false; 
-
+        
         do
         {
             if (tenders != null)
@@ -84,6 +86,10 @@ public class DataIngestionService : IDataIngestionService
         await Task.WhenAll(tasks);
         await Task.WhenAll(taskImportDate);
         await importHistoryRepository.UpdateImport(ImportStatus.completed);
+        logger.LogInformation("Importing data completed at {Time}", DateTime.UtcNow);
+        logger.LogInformation("Importing data took {Time} minutes", (DateTime.UtcNow -  startImportTime).TotalMinutes);
+        
+        
         if (isDraft)
         {
             analyticRepository.RefreshMaterializedTables();

@@ -64,6 +64,8 @@ services:
       RabbitMQ__Host: rabbitmq
       RabbitMQ__Username: admin
       RabbitMQ__Password: admin
+      RefreshScheduleData__Time: ${PROZZORO_REFRESH_SCHEDULE_TIME}
+      RefreshScheduleData__IntervalDays: ${PROZZORO_REFRESH_SCHEDULE_INTERVAL} 
   postgres:
     image: postgres:16
     container_name: prozzoro-postgres

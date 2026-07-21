@@ -29,6 +29,7 @@ public static class ServicesExtension
         services.AddScoped<IProcurementItemRepository, ProcurementItemRepository>();
         services.AddScoped<ISupplierRepository, SupplierRepository>();
         services.AddScoped<ITenderRepository, TenderRepository>();
+        services.AddScoped<IAnalyticRepository, AnalyticRepository>();
 
         #endregion
 

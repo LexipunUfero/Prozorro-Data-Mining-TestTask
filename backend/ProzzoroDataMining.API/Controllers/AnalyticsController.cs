@@ -17,8 +17,8 @@ public class AnalyticsController: ControllerBase
     [HttpPost("Update")]
     public  async Task<IActionResult> CallUpdate()
     {
-       // var result = service
-       return Ok();
+        var result =await service.CallUpdate();
+       return Ok(result);
     }
 
     [HttpGet("TopCustomers/{count}")]

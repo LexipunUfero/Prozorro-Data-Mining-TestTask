@@ -4,5 +4,8 @@
   "name": "Name",
   "amount": "Amount",
   "top-customers-header": "TOP CUSTOMERS",
-  "top-suppliers-header": "TOP SUPPLIERS"
+  "top-suppliers-header": "TOP SUPPLIERS",
+  "refresh": "Refresh",
+  "top-customers": "TOP CUSTOMERS",
+  "top-suppliers": "TOP SUPPLIERS"
 }

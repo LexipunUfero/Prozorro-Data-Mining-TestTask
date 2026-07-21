@@ -12,6 +12,7 @@ public static class ConfigsExtension
         services.Configure<ConcurrencyLimiterData>(configuration.GetSection("ConcurrencyLimiterData"));
         services.Configure<TendersFilterData>(configuration.GetSection("TenderFilterData"));
         services.Configure<TenderSourceData>(configuration.GetSection("TenderSourceData"));
+        services.Configure<RefreshScheduleData>(configuration.GetSection("RefreshScheduleData"));
         
         return services;
     }

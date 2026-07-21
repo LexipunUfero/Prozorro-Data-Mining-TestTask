@@ -57,10 +57,10 @@ public class AnaliticService : IAnaliticService
         }
     }
 
-    public async Task<Result<object>> CallUpdate()
+    public async Task<Result<bool>> CallUpdate()
     {
-        publisher.PublishAsync<object>("tender-loader-load", default);
-        return Result<object>.Success(default);
+        await publisher.PublishAsync<object>("tender-loader-load", default);
+        return Result<bool>.Success(true);
     }
 
     public async Task<Result<TendersEconomyDTO>> GetTotalSavedMoney()

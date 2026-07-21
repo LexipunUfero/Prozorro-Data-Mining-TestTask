@@ -23,6 +23,7 @@ This separation keeps the read path (API, used by the dashboard) independent fro
 
 ## Run
 ```
+docker compose -f dockerCompose/docker-compose.yml build
 docker compose -f dockerCompose/docker-compose.yml up
 ```
 

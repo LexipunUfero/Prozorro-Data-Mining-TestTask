@@ -1,0 +1,63 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+
+  button {
+    padding: 8px 16px;
+    border-radius: 6px;
+    border: none;
+    background: #6366f1;
+    color: #fff;
+    cursor: pointer;
+
+    &:hover {
+      opacity: 0.85;
+    }
+
+    &:active {
+      opacity: 0.7;
+    }
+  }
+
+  .refresh-button {
+    margin: 10px 40px 10px auto;
+    min-height: 60px;
+    min-width: 60px;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 8px;
+    border-bottom: 1px solid #1a3a6a;
+    margin-bottom: 16px;
+
+    button {
+      padding: 8px 16px;
+      cursor: pointer;
+      border: none;
+      background: none;
+      color: #666;
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+
+      &:hover {
+        color: #fff;
+      }
+
+      &.active {
+        color: #fff;
+        border-bottom: 2px solid #6366f1;
+      }
+    }
+  }
+
+  .tab-content {
+    padding: 20px;
+    font-weight: bold;
+    .table-content {
+      border-bottom: #666 solid;
+      margin-bottom: 20px;
+    }
+  }
+}
