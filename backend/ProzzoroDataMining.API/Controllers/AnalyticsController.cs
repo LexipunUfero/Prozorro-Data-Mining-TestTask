@@ -37,7 +37,7 @@ public class AnalyticsController: ControllerBase
         return Ok(result);
     }
 
-    [HttpGet("SavedMoney")]
+        [HttpGet("SavedMoney")]
     public  async Task<IActionResult> GetTotalSavedMoney()
     {
         var result = await service.GetTotalSavedMoney();
