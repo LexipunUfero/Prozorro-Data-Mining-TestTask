@@ -17,10 +17,13 @@ public class ConcurrencyLimiter : IConcurrencyLimiter
     private int currentLimit;
     private DateTime lastUpdate;
     private float lastProcessSpeed;
+    private ILogger<ConcurrencyLimiter> logger;
 
-    public ConcurrencyLimiter(IOptions<ConcurrencyLimiterData> options)
+    public ConcurrencyLimiter(IOptions<ConcurrencyLimiterData> options,
+        ILogger<ConcurrencyLimiter> logger)
     {
         limiterData = options.Value;
+        this.logger = logger;
 
         if (!limiterData.MaxThreads.HasValue)
         {
@@ -56,7 +59,7 @@ public class ConcurrencyLimiter : IConcurrencyLimiter
 
     private void IncreaseLimit(ConcurrencyLimiterSpeed speed)
     {
-        if (!speed.processSpeed.HasValue)
+        if (!speed.ProcessSpeed.HasValue)
         {
             return;
         }
@@ -67,18 +70,18 @@ public class ConcurrencyLimiter : IConcurrencyLimiter
         }
 
         if (lastProcessSpeed > 0
-            && speed.processSpeed < speed.LoadSpeed
-            && speed.processSpeed - lastProcessSpeed > lastProcessSpeed * 0.1)
+            && speed.ProcessSpeed < speed.LoadSpeed
+            && speed.ProcessSpeed - lastProcessSpeed > lastProcessSpeed * 0.1)
         {
             lock (_lock)
             {
-                lastProcessSpeed = speed.processSpeed.Value;
+                lastProcessSpeed = speed.ProcessSpeed.Value;
             }
 
             DecreaseLimit();
         }
 
-        if (speed.LoadSpeed > speed.processSpeed)
+        if (speed.LoadSpeed > speed.ProcessSpeed)
         {
             lock (_lock)
             {
@@ -103,7 +106,7 @@ public class ConcurrencyLimiter : IConcurrencyLimiter
                 currentLimit += step;
                 wasIncreased = true;
                 lastUpdate = DateTime.Now;
-                lastProcessSpeed = speed.processSpeed.Value;
+                lastProcessSpeed = speed.ProcessSpeed.Value;
             }
         }
     }
@@ -152,6 +155,7 @@ public class ConcurrencyLimiter : IConcurrencyLimiter
         }
         catch (HttpRequestException exception)
         {
+            logger.LogInformation("Handled HttpRequestException: {Message}", exception.Message);
             if (exception.StatusCode == HttpStatusCode.TooManyRequests || (int)exception.StatusCode >= 500)
             {
                 return false;
@@ -161,6 +165,8 @@ public class ConcurrencyLimiter : IConcurrencyLimiter
         {
             semaphore.Release();
         }
+        
+        logger.LogInformation("Process speed: Loading ({LoadSpeed}ms) and saving to database ({ProcessSPeed}ms)", result.LoadSpeed, result.ProcessSpeed);
 
         if (result != null)
         {
@@ -175,5 +181,26 @@ public class ConcurrencyLimiter : IConcurrencyLimiter
         while (!(await RunnerAsync(func)))
         {
         }
+    }
+    
+    public async Task<T> ExecuteAsync<T>(Func<Task<T>> func)
+    {
+        T result = default;
+        
+        while (!(await RunnerAsync(async () =>
+               {
+                   var time =  DateTime.Now;
+                   result = await func();
+                   var speed = new ConcurrencyLimiterSpeed()
+                   {
+                       LoadSpeed = (DateTime.Now - time).Milliseconds,
+                   };
+                   
+                   return speed;
+               })))
+        {
+        }
+
+        return result;
     }
 }

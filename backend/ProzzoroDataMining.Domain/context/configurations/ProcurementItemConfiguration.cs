@@ -9,7 +9,7 @@ public class ProcurementItemConfiguration: IEntityTypeConfiguration<ProcurementI
     public void Configure(EntityTypeBuilder<ProcurementItemEntity> builder)
     {
         builder.HasKey(x => x.Id);
-
+        builder.HasIndex(x => x.CPV).IsUnique();
         builder.HasMany(x => x.Tenders)
             .WithMany(x => x.ProcurementItems)
             .UsingEntity<Dictionary<string, object>>(

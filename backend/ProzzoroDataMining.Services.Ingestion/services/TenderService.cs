@@ -88,7 +88,7 @@ public class TenderService : ITenderService
 
         await repository.Add(dao);
 
-        result.processSpeed = (DateTime.Now - initial).Milliseconds;
+        result.ProcessSpeed = (DateTime.Now - initial).Milliseconds;
 
         return result;
     }

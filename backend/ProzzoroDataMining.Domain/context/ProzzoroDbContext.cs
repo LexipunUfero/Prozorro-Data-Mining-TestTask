@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using ProzzoroDataMining.Domain.context.configurations;
 using ProzzoroDataMining.Domain.repository.entities;
+using ProzzoroDataMining.Domain.repository.entities.MaterializedTables;
 
 namespace ProzzoroDataMining.Domain.context;
 
@@ -12,6 +13,10 @@ public class ProzzoroDbContext : DbContext
     public DbSet<ProcurementItemEntity> ProcurementItems { get; set; }
     public DbSet<SupplierEntity> Suppliers { get; set; }
     public DbSet<TenderEntity> Tenders { get; set; }
+    
+    public DbSet<TopSuppliersView> TopSuppliers { get; set; }
+    public DbSet<TopCustomersView> TopCustomers { get; set; }
+    public DbSet<TotalEconomyView> TotalEconomy { get; set; }
 
     public ProzzoroDbContext(DbContextOptions<ProzzoroDbContext> options) : base(options)
     {
@@ -27,5 +32,23 @@ public class ProzzoroDbContext : DbContext
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(ProcurementItemConfiguration).Assembly);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(SupplierConfiguration).Assembly);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(TenderConfiguration).Assembly);
+        
+        modelBuilder.Entity<TopSuppliersView>(eb =>
+        {
+            eb.HasNoKey();
+            eb.ToView("TopSuppliers");
+        });
+
+        modelBuilder.Entity<TopCustomersView>(eb =>
+        {
+            eb.HasNoKey();
+            eb.ToView("TopCustomers");
+        });
+
+        modelBuilder.Entity<TotalEconomyView>(eb =>
+        {
+            eb.HasNoKey();
+            eb.ToView("TotalEconomy");
+        });
     }
 }

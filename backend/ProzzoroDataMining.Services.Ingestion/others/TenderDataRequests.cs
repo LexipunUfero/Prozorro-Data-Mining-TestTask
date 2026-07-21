@@ -28,6 +28,16 @@ public class TenderDataRequests: ITenderRequests
         var response = await httpClient.GetFromJsonAsync<TenderPreviewWrapperDTO>(string.Concat(tenderSourceData.URL, "?descending=1"),options);
         return response;
     }
+    
+    public async Task<TenderPreviewWrapperDTO> GetTenderList(string offset)
+    {
+        var options = new JsonSerializerOptions
+        {
+            PropertyNameCaseInsensitive = true
+        };
+        var response = await httpClient.GetFromJsonAsync<TenderPreviewWrapperDTO>(string.Concat(tenderSourceData.URL, "?descending=1", "&offset=", offset),options);
+        return response;
+    }
 
     public async Task<TenderWrapperDTO> GetTender(string id)
     {

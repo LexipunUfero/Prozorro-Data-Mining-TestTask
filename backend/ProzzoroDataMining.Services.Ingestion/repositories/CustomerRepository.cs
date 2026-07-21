@@ -8,25 +8,23 @@ using ProzzoroDataMining.Services.Ingestion.repositories.interfaces;
 
 namespace ProzzoroDataMining.Services.Ingestion.repositories;
 
-public class CustomerRepository: ICustomerRepository
+public class CustomerRepository : ICustomerRepository
 {
-    private readonly IDbConnection connection;
+    private readonly NpgsqlDataSource factory;
     private readonly RequestTemplatesData requestTemplates;
 
-    public CustomerRepository(IDbConnection connection, RequestTemplatesData requestTemplates)
+    public CustomerRepository(NpgsqlDataSource factory, RequestTemplatesData requestTemplates)
     {
-        this.connection = connection;
+        this.factory = factory;
         this.requestTemplates = requestTemplates;
     }
 
     public async Task<int> Add(string name)
     {
-        if (connection.State != System.Data.ConnectionState.Open)
-            await ((NpgsqlConnection)connection).OpenAsync();
-        
         try
         {
             var entity = new CustomerEntity { Name = name };
+            await using var connection = factory.CreateConnection();
             return await connection.ExecuteScalarAsync<int>(requestTemplates.Customer_Insert, entity);
         }
         catch (PostgresException e) when (e.SqlState == PostgresErrorCodes.UniqueViolation)
@@ -37,10 +35,8 @@ public class CustomerRepository: ICustomerRepository
 
     public async Task<int> GetId(string name)
     {
-        if (connection.State != System.Data.ConnectionState.Open)
-            await ((NpgsqlConnection)connection).OpenAsync();
-        
         var entity = new CustomerEntity { Name = name };
+        await using var connection = factory.CreateConnection();
         return await connection.QueryFirstAsync<int>(requestTemplates.Customer_GetId, entity);
     }
 }

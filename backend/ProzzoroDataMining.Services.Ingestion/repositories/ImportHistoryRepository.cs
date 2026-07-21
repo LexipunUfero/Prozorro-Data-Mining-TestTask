@@ -10,33 +10,28 @@ namespace ProzzoroDataMining.Services.Ingestion.repositories;
 
 public class ImportHistoryRepository: IImportHistoryRepository
 {
-    private readonly IDbConnection connection;
+    private readonly NpgsqlDataSource factory;
     private readonly RequestTemplatesData requestTemplates;
-    public ImportHistoryRepository(IDbConnection connection, RequestTemplatesData requestTemplates)
+    public ImportHistoryRepository(NpgsqlDataSource factory, RequestTemplatesData requestTemplates)
     {
-        this.connection = connection;
+        this.factory = factory;
         this.requestTemplates = requestTemplates;
     }
 
     public async Task AddImport(DateTime date)
-    {
-        if (connection.State != System.Data.ConnectionState.Open)
-            await ((NpgsqlConnection)connection).OpenAsync();
-        
+    {      
         var entity = new ImportHistoryEntity()
         {
             Date = date,
             Status = ImportStatus.inProgress,
         };
-
+        
+        await using var connection = factory.CreateConnection();
         await connection.ExecuteAsync(requestTemplates.ImportHistory_Insert,entity);
     }
     
     public async Task UpdateImport(ImportStatus status)
     {
-        if (connection.State != System.Data.ConnectionState.Open)
-            await ((NpgsqlConnection)connection).OpenAsync();
-        
         var entity = await GetLastImport();
         if (entity == null)
         {
@@ -44,14 +39,13 @@ public class ImportHistoryRepository: IImportHistoryRepository
         }
         entity.Status = status;
         
+        await using var connection = factory.CreateConnection();
         await connection.ExecuteAsync(requestTemplates.ImportHistory_Update,entity);
     }
 
     public async Task<ImportHistoryEntity?> GetLastImport()
     {
-        if (connection.State != System.Data.ConnectionState.Open)
-            await ((NpgsqlConnection)connection).OpenAsync();
-        
+        await using var connection = factory.CreateConnection();
         var entity = await connection.QueryFirstOrDefaultAsync<ImportHistoryEntity>(requestTemplates.ImportHistory_Get);
         return entity;
     }

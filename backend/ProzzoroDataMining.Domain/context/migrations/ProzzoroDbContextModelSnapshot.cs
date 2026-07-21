@@ -86,6 +86,50 @@ namespace ProzzoroDataMining.Domain.context.migrations
                     b.ToTable("ImportHistories");
                 });
 
+            modelBuilder.Entity("ProzzoroDataMining.Domain.repository.entities.MaterializedTables.TopCustomersView", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<float>("Sum")
+                        .HasColumnType("real");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("TopCustomers", (string)null);
+                });
+
+            modelBuilder.Entity("ProzzoroDataMining.Domain.repository.entities.MaterializedTables.TopSuppliersView", b =>
+                {
+                    b.Property<int>("Id")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<float>("Sum")
+                        .HasColumnType("real");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("TopSuppliers", (string)null);
+                });
+
+            modelBuilder.Entity("ProzzoroDataMining.Domain.repository.entities.MaterializedTables.TotalEconomyView", b =>
+                {
+                    b.Property<float>("TotalSum")
+                        .HasColumnType("real");
+
+                    b.ToTable((string)null);
+
+                    b.ToView("TotalEconomy", (string)null);
+                });
+
             modelBuilder.Entity("ProzzoroDataMining.Domain.repository.entities.ProcurementItemEntity", b =>
                 {
                     b.Property<int>("Id")
@@ -103,6 +147,9 @@ namespace ProzzoroDataMining.Domain.context.migrations
                         .HasColumnType("text");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("CPV")
+                        .IsUnique();
 
                     b.ToTable("ProcurementItems");
                 });

@@ -25,7 +25,7 @@ public class RequestTemplatesData
         $"INSERT INTO \"ProcurementItems\" (\"CPV\", \"Description\") VALUES (@{nameof(ProcurementItemDAO.Id)}, @{nameof(ProcurementItemDAO.Description)}) RETURNING \"Id\"";
 
     public string ProcurementItem_GetId { get; } =
-        $"SELECT Id FROM  \"ProcurementItems\" WHERE \"CPV\" = @{nameof(ProcurementItemDAO.Id)} LIMIT 1";
+        $"SELECT \"Id\" FROM  \"ProcurementItems\" WHERE \"CPV\" = @{nameof(ProcurementItemDAO.Id)} LIMIT 1";
 
     #endregion
 
@@ -39,7 +39,7 @@ public class RequestTemplatesData
     #region Supplier
 
     public string Supplier_Insert { get; } = $"INSERT INTO \"Suppliers\" (\"Name\") VALUES (@{nameof(SupplierEntity.Name)}) RETURNING \"Id\";";
-    public string Supplier_GetId { get; } = $"SELECT Id FROM  \"Suppliers\" WHERE \"Name\" = @{nameof(SupplierEntity.Name)} Limit 1";
+    public string Supplier_GetId { get; } = $"SELECT \"Id\" FROM  \"Suppliers\" WHERE \"Name\" = @{nameof(SupplierEntity.Name)} Limit 1";
 
     #endregion
 
@@ -54,5 +54,15 @@ public class RequestTemplatesData
     public string Tender_Insert { get; } = $"INSERT INTO \"Tenders\" (\"Budget\", \"Created\", \"Status\", \"Updated\", \"BudgetCurrency\", \"CustomerId\") VALUES (@{nameof(TenderInsertEntity.Budget)}, @{nameof(TenderInsertEntity.Created)}, @{nameof(TenderInsertEntity.Status)}, @{nameof(TenderInsertEntity.Updated)}, @{nameof(TenderInsertEntity.BudgetCurrency)}, @{nameof(TenderInsertEntity.CustomerId)}) RETURNING \"Id\";";
     public string TenderXSupplier_Insert { get; } = $"INSERT INTO \"TenderXSupplier\" (\"TenderId\", \"SupplierId\") SELECT @{nameof(TenderXSupplierEntity.TenderId)}, \"SupplierId\" FROM UNNEST(@{nameof(TenderXSupplierEntity.SupplierIds)}) as \"SupplierId\"";
     public string TenderXProcurementItem_Insert { get; } = $" INSERT INTO \"TenderXProcurementItem\" (\"TenderId\", \"ProcurementItemId\") SELECT @{nameof(TenderXProcurementItemEntity.TenderId)}, \"ProcurementItemId\" FROM UNNEST(@{nameof(TenderXProcurementItemEntity.ProcurementItemIds)}) as \"ProcurementItemId\"";
+    #endregion
+
+    #region MaterializedTables
+
+    public string AnaliticMaterializedTables_Refersh { get; } = """
+                                                                REFRESH MATERIALIZED VIEW CONCURRENTLY "TopCustomers";
+                                                                REFRESH MATERIALIZED VIEW CONCURRENTLY "TopSuppliers";
+                                                                REFRESH MATERIALIZED VIEW "TotalEconomy";
+                                                                """;
+
     #endregion
 }
